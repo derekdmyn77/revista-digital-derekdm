@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Transformando Nuestro Entorno — Tuxtepec: Basura Sin Retorno</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --verde:#1B4D35;--verde-cl:#E8F5EE;--verde-borde:#B8DECA;
+  --oro:#C9970A;--oro-cl:#FDF5E0;--rojo:#B03A2E;
+  --blanco:#FFFFFF;--crema:#FAFAF8;--gris1:#F2F2F0;--gris2:#E0E0DC;
+  --gris4:#9A9A94;--gris7:#3D3D3A;--negro:#1A1A18;
+  --sombra:0 6px 28px rgba(27,77,53,.10);--sombra2:0 12px 48px rgba(27,77,53,.16);
+  --r:10px;--sidebar:256px;--nav-h:62px;
+  --ff-t:'Playfair Display',Georgia,serif;
+  --ff-c:'Source Serif 4',Georgia,serif;
+  --ff-u:'Montserrat',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--crema);color:var(--negro);font-family:var(--ff-c);font-size:17px;line-height:1.78;overflow-x:hidden}
+#pb{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--verde),var(--oro));z-index:10000;transition:width .1s linear}
+
+/* ── Scroll offset para secciones con nav fijo ── */
+section[id],div[id]{scroll-margin-top:calc(var(--nav-h) + 10px)}
+
+/* SIDEBAR */
+#sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sidebar);
+  background:var(--negro);z-index:950;overflow-y:auto;
+  display:flex;flex-direction:column;
+  border-right:1px solid rgba(255,255,255,.06);
+  padding-top:3px;
+}
+.sb-brand{padding:20px 18px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-revista{font-family:var(--ff-u);font-size:.52rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--oro);margin-bottom:5px}
+.sb-titulo{font-family:var(--ff-t);font-size:.88rem;font-weight:700;color:var(--blanco);line-height:1.25}
+.sb-grupo{font-family:var(--ff-u);font-size:.58rem;font-weight:600;color:rgba(255,255,255,.32);margin-top:7px;letter-spacing:.05em}
+.sb-nav{padding:14px 0;flex:1}
+.sb-slabel{font-family:var(--ff-u);font-size:.5rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.22);padding:10px 18px 5px}
+.sb-a{
+  display:flex;align-items:center;gap:10px;padding:10px 18px;
+  text-decoration:none;font-family:var(--ff-u);font-size:.7rem;font-weight:600;
+  color:rgba(255,255,255,.5);border-left:3px solid transparent;
+  transition:background .18s,color .18s,border-color .18s;
+  cursor:pointer;
+}
+.sb-a:hover,.sb-a.on{background:rgba(255,255,255,.06);color:var(--blanco);border-left-color:var(--oro)}
+.sb-num{font-size:.56rem;font-weight:700;background:rgba(255,255,255,.08);border-radius:4px;padding:2px 6px;color:var(--oro);flex-shrink:0;letter-spacing:.04em}
+.sb-a.on .sb-num{background:var(--oro);color:var(--negro)}
+.sb-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.08);font-family:var(--ff-u);font-size:.58rem;color:rgba(255,255,255,.2);line-height:1.5}
+
+/* NAV TOP */
+nav.topnav{
+  position:fixed;top:3px;left:var(--sidebar);right:0;height:var(--nav-h);
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--gris2);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;z-index:900;box-shadow:0 2px 16px rgba(0,0,0,.05);
+}
+.nav-m{display:flex;flex-direction:column;text-decoration:none;cursor:pointer}
+.nav-r{font-family:var(--ff-u);font-size:.54rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--oro)}
+.nav-t{font-family:var(--ff-t);font-size:.92rem;font-weight:700;color:var(--verde);line-height:1}
+.nav-grp{font-family:var(--ff-u);font-size:.62rem;font-weight:700;color:var(--gris4)}
+#mbtn{display:none;width:36px;height:36px;border-radius:7px;background:var(--verde);border:none;cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:8px;flex-shrink:0}
+#mbtn span{display:block;width:100%;height:2px;background:var(--blanco);border-radius:2px}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:940}
+#overlay.show{display:block}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);padding-top:calc(var(--nav-h)+3px)}
+
+/* UTILS */
+.fi{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.fi.v{opacity:1;transform:none}
+.fi.d1{transition-delay:.12s}.fi.d2{transition-delay:.22s}
+.wrap{max-width:780px;margin:0 auto;padding:0 40px}
+.wrapw{max-width:980px;margin:0 auto;padding:0 40px}
+.tag{display:inline-flex;align-items:center;gap:10px;font-family:var(--ff-u);font-size:.6rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--oro);margin-bottom:18px}
+.tag::before{content:'';width:24px;height:2px;background:var(--oro)}
+h1{font-family:var(--ff-t);font-size:clamp(2.2rem,4.5vw,3.8rem);font-weight:900;line-height:1.1;color:var(--negro)}
+h2{font-family:var(--ff-t);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;color:var(--verde);line-height:1.2;margin-bottom:22px}
+h3{font-family:var(--ff-u);font-size:1rem;font-weight:700;color:var(--verde);margin-bottom:10px}
+p{margin-bottom:16px;color:var(--gris7)}p:last-child{margin-bottom:0}
+.div{width:48px;height:3px;background:linear-gradient(90deg,var(--verde),var(--oro));margin:16px 0 28px;border-radius:2px}
+
+/* PORTADA */
+.portada{min-height:calc(100vh - var(--nav-h) - 3px);display:grid;grid-template-columns:1fr 295px;background:var(--blanco);border-bottom:1px solid var(--gris2)}
+.piz{padding:60px 44px 60px 40px;border-right:1px solid var(--gris2);display:flex;flex-direction:column;justify-content:center}
+.pde{background:var(--verde);padding:44px 30px;display:flex;flex-direction:column;justify-content:space-between}
+.masthead{font-family:var(--ff-u);font-size:.54rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--oro);border-bottom:1px solid var(--gris2);padding-bottom:16px;margin-bottom:28px}
+.kicker{font-family:var(--ff-u);font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--rojo);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.kicker::before{content:'';width:16px;height:2px;background:var(--rojo)}
+.psub{font-family:var(--ff-c);font-size:1rem;font-style:italic;font-weight:300;color:var(--gris4);margin-bottom:28px;border-left:3px solid var(--oro);padding-left:16px}
+.pres{font-size:.93rem;color:var(--gris7);line-height:1.7;margin-bottom:28px}
+.pfirma{display:flex;align-items:center;gap:13px;padding-top:20px;border-top:1px solid var(--gris2)}
+.fav{width:42px;height:42px;border-radius:50%;background:var(--verde);display:flex;align-items:center;justify-content:center;font-family:var(--ff-u);font-weight:800;font-size:.95rem;color:var(--blanco);flex-shrink:0}
+.fdat p{font-size:.76rem;color:var(--gris4);margin:0}
+.fdat strong{font-family:var(--ff-u);font-size:.84rem;font-weight:700;color:var(--negro);display:block}
+.det{font-family:var(--ff-u);font-size:.52rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--oro);margin-bottom:20px}
+.fi-row{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.fi-row:last-child{border-bottom:none}
+.fi-k{font-family:var(--ff-u);font-size:.56rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.38);margin-bottom:2px}
+.fi-v{font-family:var(--ff-u);font-size:.86rem;font-weight:600;color:var(--blanco)}
+.shint{display:flex;align-items:center;gap:10px;font-family:var(--ff-u);font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-top:24px}
+.sball{width:6px;height:6px;border-radius:50%;background:var(--oro);animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+/* SECCIONES */
+.sec{padding:80px 0;border-bottom:1px solid var(--gris2)}
+.sec:nth-child(odd){background:var(--blanco)}
+.sec:nth-child(even){background:var(--crema)}
+
+/* BLOQUES */
+.pull{font-family:var(--ff-t);font-size:1.35rem;font-weight:700;font-style:italic;color:var(--verde);line-height:1.4;border-left:4px solid var(--oro);padding-left:22px;margin:28px 0}
+.notapie{font-size:.8rem;color:var(--gris7);font-family:var(--ff-u);background:var(--gris1);border-radius:6px;padding:13px 17px;margin-top:12px;border-left:3px solid var(--oro)}
+.cbox{background:var(--verde-cl);border:1px solid var(--verde-borde);border-radius:var(--r);padding:24px 28px;margin:24px 0}
+.cbox h3{color:var(--verde);margin-bottom:8px}
+.cbox p{font-size:.91rem;margin:0}
+
+/* DATOS */
+.dfila{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:26px 0}
+.dcard{background:var(--blanco);border:1px solid var(--gris2);border-radius:var(--r);padding:22px 20px;box-shadow:var(--sombra);position:relative;overflow:hidden}
+.dcard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--verde),var(--oro))}
+.dnum{font-family:var(--ff-t);font-size:2.3rem;font-weight:900;color:var(--verde);line-height:1;margin-bottom:4px}
+.dnum em{font-size:1rem;color:var(--oro);font-style:normal}
+.dlbl{font-family:var(--ff-u);font-size:.66rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gris7);margin-bottom:5px}
+.dfnt{font-size:.72rem;color:var(--gris4);margin:0;line-height:1.4;font-style:italic}
+
+/* TESTIMONIO */
+.tcard{background:var(--blanco);border:1px solid var(--gris2);border-radius:var(--r);overflow:hidden;box-shadow:var(--sombra)}
+.thead{background:var(--verde);padding:20px 28px;display:flex;align-items:center;gap:16px}
+.tav{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid var(--oro);display:flex;align-items:center;justify-content:center;font-family:var(--ff-t);font-size:1.4rem;color:var(--blanco);flex-shrink:0}
+.tmeta h3{color:var(--blanco);margin-bottom:3px;font-size:.9rem}
+.tmeta p{font-size:.72rem;color:rgba(255,255,255,.58);margin:0;font-family:var(--ff-u)}
+.tbody{padding:28px}
+.tcita{font-family:var(--ff-t);font-size:1.02rem;font-style:italic;color:var(--gris7);line-height:1.7;border-left:4px solid var(--verde-borde);padding-left:20px;margin-bottom:16px}
+.tparr p{font-size:.92rem;margin-bottom:13px}
+.tparr p:last-child{margin-bottom:0}
+
+/* MULTIMEDIA */
+.mmh{font-family:var(--ff-u);font-size:.58rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gris4);display:flex;align-items:center;gap:12px;margin:36px 0 13px}
+.mmh::after{content:'';flex:1;height:1px;background:var(--gris2)}
+
+/* Thumbnail YouTube clickeable */
+.yt-thumb{
+  display:block;position:relative;border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--gris2);box-shadow:var(--sombra);
+  text-decoration:none;cursor:pointer;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.yt-thumb:hover{transform:translateY(-3px);box-shadow:var(--sombra2)}
+.yt-thumb img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.yt-play{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);
+  background:rgba(0,0,0,.3);border-radius:50%;padding:14px;
+  transition:background .2s ease;
+}
+.yt-thumb:hover .yt-play{background:rgba(0,0,0,.5)}
+.yt-label{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(transparent,rgba(0,0,0,.75));
+  color:#fff;font-family:var(--ff-u);font-size:.72rem;font-weight:600;
+  padding:28px 16px 14px;
+}
+
+.vcap{font-family:var(--ff-u);font-size:.68rem;color:var(--gris4);text-align:center;margin-top:8px;line-height:1.5}
+
+/* INFOGRAFÍA */
+.ig{background:var(--blanco);border:1px solid var(--gris2);border-radius:var(--r);overflow:hidden;box-shadow:var(--sombra2);margin-top:26px}
+.igh{background:var(--verde);padding:18px 26px;font-family:var(--ff-u);font-weight:800;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--blanco);display:flex;align-items:center;justify-content:space-between;gap:14px}
+.igh span{color:var(--oro);font-size:.6rem;font-weight:600;max-width:270px;text-align:right;line-height:1.4;flex-shrink:0}
+.igb{padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.igct{font-family:var(--ff-u);font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:7px 12px;border-radius:6px;margin-bottom:16px;text-align:center}
+.igct.r{background:#FDEDEC;color:var(--rojo)}
+.igct.v{background:var(--verde-cl);color:var(--verde)}
+.igp{display:flex;gap:11px;margin-bottom:14px;align-items:flex-start}
+.ign{width:29px;height:29px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--ff-u);font-weight:800;font-size:.73rem;flex-shrink:0}
+.ign.r{background:#FADBD8;color:var(--rojo)}.ign.v{background:var(--verde-cl);color:var(--verde)}
+.igpt h4{font-family:var(--ff-u);font-size:.78rem;font-weight:700;color:var(--negro);margin-bottom:2px}
+.igpt p{font-size:.74rem;color:var(--gris4);margin:0;line-height:1.5}
+.igco{width:2px;height:9px;margin-left:12px;opacity:.2}
+.igco.r{background:var(--rojo)}.igco.v{background:var(--verde)}
+.igst{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;border-top:1px solid var(--gris2);padding-top:22px}
+.stb{text-align:center}
+.stn{font-family:var(--ff-t);font-size:1.85rem;font-weight:900;color:var(--verde);line-height:1}
+.stu{font-size:.66rem;color:var(--oro);font-family:var(--ff-u);font-weight:700}
+.stl{font-size:.68rem;color:var(--gris4);font-family:var(--ff-u);margin-top:3px;line-height:1.4}
+.igf{grid-column:1/-1;font-family:var(--ff-u);font-size:.6rem;color:var(--gris4);text-align:center;padding-top:12px;border-top:1px solid var(--gris2);font-style:italic}
+
+/* PROPUESTA EXPANDIDA */
+.prop-intro{background:var(--verde);border-radius:var(--r);padding:32px 36px;color:var(--blanco);margin-bottom:32px;position:relative;overflow:hidden}
+.prop-intro::before{content:'R.E.D.';position:absolute;right:-10px;top:-18px;font-family:var(--ff-t);font-size:7rem;font-weight:900;color:rgba(255,255,255,.05);line-height:1;pointer-events:none}
+.prop-intro h3{color:var(--oro);font-size:1.15rem;margin-bottom:12px}
+.prop-intro p{color:rgba(255,255,255,.85);margin-bottom:10px}
+.prop-intro p:last-child{margin-bottom:0}
+
+.just-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0}
+.just-card{background:var(--blanco);border:1px solid var(--gris2);border-radius:var(--r);padding:22px;box-shadow:var(--sombra);position:relative;overflow:hidden}
+.just-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.just-card.ambiental::before{background:linear-gradient(90deg,#1B4D35,#4CAF50)}
+.just-card.social::before{background:linear-gradient(90deg,#C9970A,#F5C518)}
+.just-card.logistica::before{background:linear-gradient(90deg,#1565C0,#42A5F5)}
+.just-card.economica::before{background:linear-gradient(90deg,#B03A2E,#EF5350)}
+.just-icon{font-size:1.6rem;margin-bottom:10px}
+.just-card h3{font-size:.88rem;margin-bottom:8px}
+.just-card p{font-size:.81rem;color:var(--gris7);margin:0;line-height:1.65}
+
+.fases-wrap{margin:32px 0}
+.fase{display:grid;grid-template-columns:80px 1fr;gap:0;margin-bottom:0;position:relative}
+.fase:not(:last-child)::after{content:'';position:absolute;left:39px;top:62px;bottom:-1px;width:2px;background:var(--gris2);z-index:0}
+.fase-num{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:16px;z-index:1}
+.fase-circle{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--ff-u);font-weight:800;font-size:.82rem;color:var(--blanco);flex-shrink:0}
+.fase-circle.f1{background:var(--oro)}
+.fase-circle.f2{background:var(--verde)}
+.fase-circle.f3{background:#1565C0}
+.fase-dur{font-family:var(--ff-u);font-size:.5rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gris4);text-align:center;line-height:1.3}
+.fase-body{background:var(--blanco);border:1px solid var(--gris2);border-radius:var(--r);padding:20px 24px;margin:10px 0 16px 16px;box-shadow:var(--sombra)}
+.fase-body h3{font-size:.92rem;margin-bottom:8px}
+.fase-body p{font-size:.84rem;color:var(--gris7);margin-bottom:10px}
+.fase-body p:last-child{margin-bottom:0}
+.fase-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.ftag{font-family:var(--ff-u);font-size:.58rem;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:.05em}
+.ftag.v{background:var(--verde-cl);color:var(--verde)}
+.ftag.o{background:var(--oro-cl);color:#7a5500}
+.ftag.b{background:#E3F2FD;color:#1565C0}
+
+.roles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.rol-card{background:var(--blanco);border:1px solid var(--gris2);border-radius:var(--r);padding:18px;text-align:center;box-shadow:var(--sombra)}
+.rol-icon{font-size:1.8rem;margin-bottom:8px}
+.rol-card h4{font-family:var(--ff-u);font-size:.76rem;font-weight:700;color:var(--verde);margin-bottom:6px}
+.rol-card p{font-size:.74rem;color:var(--gris7);margin:0;line-height:1.55}
+
+.impacto-bar{margin:10px 0}
+.ibar-label{display:flex;justify-content:space-between;font-family:var(--ff-u);font-size:.7rem;font-weight:600;color:var(--gris7);margin-bottom:5px}
+.ibar-track{background:var(--gris2);border-radius:20px;height:10px;overflow:hidden}
+.ibar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--verde),var(--oro))}
+
+.cita-apoyo{background:var(--oro-cl);border-left:4px solid var(--oro);border-radius:0 var(--r) var(--r) 0;padding:16px 20px;margin:20px 0;font-family:var(--ff-c);font-size:.9rem;font-style:italic;color:var(--gris7)}
+.cita-apoyo cite{font-family:var(--ff-u);font-size:.7rem;font-style:normal;font-weight:700;color:var(--oro);display:block;margin-top:8px}
+
+.conclusion-box{background:linear-gradient(135deg,var(--verde) 0%,#2d6a4f 100%);border-radius:var(--r);padding:32px 36px;color:var(--blanco);margin-top:32px;text-align:center}
+.conclusion-box h3{font-family:var(--ff-t);font-size:1.3rem;color:var(--oro);margin-bottom:14px}
+.conclusion-box p{color:rgba(255,255,255,.88);font-size:.95rem;max-width:600px;margin:0 auto}
+
+@media(max-width:880px){
+  .just-grid,.roles-grid{grid-template-columns:1fr}
+  .fase{grid-template-columns:60px 1fr}
+}
+
+/* PROPUESTA EXPANDIDA */
+.pi{background:var(--verde);border-radius:var(--r);padding:30px 34px;color:var(--blanco);margin-bottom:28px}
+.pi h3{color:var(--oro);font-size:1.1rem;margin-bottom:11px}
+.pi p{color:rgba(255,255,255,.82);margin:0}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:26px}
+.ac{background:var(--blanco);border:1px solid var(--gris2);border-radius:var(--r);padding:22px;position:relative;overflow:hidden;box-shadow:var(--sombra)}
+.ac::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--verde),var(--oro))}
+.acn{font-family:var(--ff-u);font-size:.56rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--oro);margin-bottom:8px}
+.ac h3{font-size:.88rem;margin-bottom:7px}
+.ac p{font-size:.82rem;color:var(--gris7);margin:0}
+
+/* BIBLIOGRAFÍA */
+.blist{list-style:none;margin-top:8px}
+.blist li{padding:14px 0 14px 30px;border-bottom:1px solid var(--gris2);font-size:.87rem;color:var(--gris7);position:relative;line-height:1.7;text-indent:-30px}
+.blist li:first-child{border-top:1px solid var(--gris2)}
+.blist li::before{content:'';position:absolute;left:0;top:24px;width:16px;height:2px;background:var(--oro)}
+.blist strong{font-family:var(--ff-u);font-weight:700;color:var(--negro)}
+.bnota{background:var(--oro-cl);border:1px solid #EDD97A;border-radius:var(--r);padding:17px 21px;margin-top:22px;font-size:.81rem;color:var(--gris7);font-family:var(--ff-u)}
+.bnota strong{color:#7a5500;font-weight:700}
+.ffin{text-align:center;margin-top:56px;padding-top:32px;border-top:1px solid var(--gris2)}
+.flin{width:42px;height:1px;background:var(--oro);margin:0 auto 16px}
+.fnom{font-family:var(--ff-t);font-size:1.1rem;font-weight:700;color:var(--verde)}
+.fcar{font-family:var(--ff-u);font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gris4);margin-top:5px}
+.fcar span{color:var(--oro)}
+
+footer{background:var(--negro);color:rgba(255,255,255,.3);text-align:center;padding:22px;font-family:var(--ff-u);font-size:.64rem;letter-spacing:.07em}
+footer strong{color:var(--oro)}
+
+@media(max-width:880px){
+  #sidebar{transform:translateX(-100%);transition:transform .3s ease}
+  #sidebar.open{transform:translateX(0)}
+  nav.topnav{left:0;padding:0 16px}
+  .main{margin-left:0}
+  .portada{grid-template-columns:1fr}.pde{display:none}.piz{padding:48px 24px}
+  .dfila,.ag{grid-template-columns:1fr}
+  .igb{grid-template-columns:1fr}.igst{grid-template-columns:1fr 1fr}
+  #mbtn{display:flex}
+  .wrap,.wrapw{padding:0 20px}
+}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<div id="overlay" onclick="closeSB()"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-revista">Transformando Nuestro Entorno</div>
+    <div class="sb-titulo">Tuxtepec:<br>Basura Sin Retorno</div>
+    <div class="sb-grupo">Derek Dander Mayrén · 4 BLOM · CBTIS 107</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-slabel">Índice del artículo</div>
+    <a class="sb-a" onclick="irA('portada')"><span class="sb-num">00</span>Tuxtepec: Basura Sin Retorno</a>
+    <a class="sb-a" onclick="irA('intro')"><span class="sb-num">01</span>El problema al fondo de la coladera</a>
+    <a class="sb-a" onclick="irA('analisis')"><span class="sb-num">02</span>Logística y medio ambiente</a>
+    <a class="sb-a" onclick="irA('voces')"><span class="sb-num">03</span>Lo que vive el comercio local</a>
+    <a class="sb-a" onclick="irA('infografia')"><span class="sb-num">04</span>¿A dónde va la basura?</a>
+    <a class="sb-a" onclick="irA('propuesta')"><span class="sb-num">05</span>Estrategia R.E.D. Inversa</a>
+    <a class="sb-a" onclick="irA('biblio')"><span class="sb-num">06</span>Referencias Bibliográficas</a>
+  </nav>
+  <div class="sb-foot">Revista Digital Educativa<br>CBTIS 107 · Progresiones 11 y 12<br>Junio, 2026</div>
+</aside>
+
+<!-- NAV TOP -->
+<nav class="topnav">
+  <button id="mbtn" onclick="toggleSB()" aria-label="Menú"><span></span><span></span><span></span></button>
+  <a class="nav-m" onclick="irA('portada')" style="text-decoration:none;cursor:pointer">
+    <span class="nav-r">Transformando Nuestro Entorno</span>
+    <span class="nav-t">Tuxtepec: Basura Sin Retorno</span>
+  </a>
+  <span class="nav-grp">4 BLOM · CBTIS 107 · 2026</span>
+</nav>
+
+<div class="main">
+
+<!-- PORTADA -->
+<div id="portada" class="portada">
+  <div class="piz fi">
+    <div class="masthead">Transformando Nuestro Entorno · Revista Digital Educativa · CBTIS 107 · Junio 2026</div>
+    <div class="kicker">Análisis ambiental y logístico</div>
+    <h1>Tuxtepec:<br>Basura<br>Sin Retorno</h1>
+    <p class="psub">El ciclo sin fin de los residuos comerciales y su huella en las calles de la Cuenca del Papaloapan</p>
+    <p class="pres">Cada vez que un camión descarga mercancía en Tuxtepec, deja atrás plásticos, cartones y flejes que nadie recoge. Este artículo explica de dónde viene ese problema y propone cómo hacerle frente desde la escuela.</p>
+    <div class="pfirma">
+      <div class="fav">D</div>
+      <div class="fdat"><strong>Derek Dander Mayrén</strong><p>4 BLOM · CBTIS 107 · Tuxtepec, Oaxaca · Junio 2026</p></div>
+    </div>
+  </div>
+  <div class="pde fi d2">
+    <div>
+      <div class="det">Ficha de Identificación</div>
+      <div class="fi-row"><div class="fi-k">Autor</div><div class="fi-v">Derek Dander Mayrén</div></div>
+      <div class="fi-row"><div class="fi-k">Grupo</div><div class="fi-v">4 BLOM</div></div>
+      <div class="fi-row"><div class="fi-k">Institución</div><div class="fi-v">CBTIS 107</div></div>
+      <div class="fi-row"><div class="fi-k">Lugar</div><div class="fi-v">San Juan Bautista Tuxtepec, Oaxaca</div></div>
+      <div class="fi-row"><div class="fi-k">Fecha</div><div class="fi-v">Junio, 2026</div></div>
+      <div class="fi-row"><div class="fi-k">Progresiones</div><div class="fi-v">Progresiones 11 y 12</div></div>
+    </div>
+    <div class="shint"><div class="sball"></div>Desplaza para leer</div>
+  </div>
+</div>
+
+<!-- INTRO -->
+<section id="intro" class="sec fi">
+<div class="wrap">
+  <div class="tag">01 — Introducción Crítica</div>
+  <h2>El problema que nadie ve al fondo de la coladera</h2>
+  <div class="div"></div>
+  <p>Tuxtepec es el centro comercial más importante de la región de la Cuenca del Papaloapan. Sus mercados, tiendas de abarrotes y distribuidoras reciben camiones de abasto que llegan desde Veracruz, Puebla y la Ciudad de México prácticamente todos los días. Esa actividad hace girar la economía local, pero también trae un problema que pocas veces se nombra: la basura que dejan los embalajes comerciales en las banquetas.</p>
+  <div class="pull">"En México se recicla menos del 10% de los residuos que se generan cada año. El resto termina en rellenos sanitarios, tiraderos a cielo abierto o en las calles" (SEMARNAT, citado en Expansión ESG, 2026).</div>
+  <p>Tuxtepec no escapa a esa realidad. Según datos oficiales del propio municipio, en 2022 el relleno sanitario ya recibía unas <strong>290 toneladas de basura al día</strong>, una cifra muy superior a las 91 toneladas diarias de residuos domiciliarios reportadas en 2012 (SlideShare, 2013; Hernández López, citada en El Universal Oaxaca, 2023). El entonces director de Servicios Públicos ya había advertido en 2018 que el relleno estaba al límite (El Imparcial de Oaxaca, 2018), y para 2023 el problema era un tema de debate público ampliamente documentado.</p>
+  <p>Una parte importante de esa basura viene del comercio. Cuando los proveedores descargan su mercancía en las tiendas del centro —en calles como Independencia o Cinco de Mayo— dejan atrás plástico playo, flejes de amarre y cajas de cartón que nadie recoge de forma organizada. Cuando llueve, ese material liviano tapa las coladeras y causa inundaciones. Es un ciclo que se repite temporada tras temporada.</p>
+  <p>Este artículo analiza esa situación desde los conceptos de logística que trabajamos en clase y propone algo concreto: recuperar esos materiales antes de que lleguen al drenaje o al basurero, usando recursos que ya existen en nuestra escuela y en nuestra comunidad.</p>
+  <div class="notapie"><strong>Nota sobre los datos:</strong> Todas las cifras citadas provienen de fuentes verificables: documentos oficiales del municipio, notas periodísticas y estudios académicos. Las referencias completas están al final en formato APA, 7.ª edición (American Psychological Association, 2020).</div>
+</div>
+</section>
+
+<!-- ANÁLISIS -->
+<section id="analisis" class="sec fi">
+<div class="wrap">
+  <div class="tag">02 — Análisis desde la Especialidad</div>
+  <h2>Logística y medio ambiente: más conectados de lo que parece</h2>
+  <div class="div"></div>
+  <p>Cuando hablamos de logística, lo primero que viene a la mente es mover cosas de un lugar a otro. Pero la logística también tiene que ver con lo que pasa <em>después</em> de que la mercancía llega a su destino. ¿Qué se hace con el empaque? ¿Quién se lleva la caja de cartón o el plástico que protegía el producto? Esa parte del proceso se llama <strong>logística inversa</strong>, y es exactamente lo que le falta a Tuxtepec.</p>
+  <div class="cbox">
+    <h3>¿Qué es la logística inversa?</h3>
+    <p>Es el proceso de recuperar materiales usados —como empaques o embalajes— y reintegrarlos al ciclo productivo en lugar de tirarlos. En palabras simples: hacer que la basura regrese a ser recurso. Según el Council of Supply Chain Management Professionals (CSCMP, 2023), la cadena de suministro no termina cuando la mercancía llega al cliente; también incluye el regreso organizado de los materiales que ya no se necesitan.</p>
+  </div>
+  <p>En el centro de Tuxtepec se ven dos problemas logísticos que contribuyen directamente al problema de los residuos:</p>
+  <p>El primero es que las tiendas no tienen un lugar ni un orden para separar sus embalajes. El cartón limpio —que tiene valor en el mercado del reciclaje— termina mezclado con bolsas húmedas o restos de comida, y así ya nadie lo quiere. El material se pierde junto con su valor económico.</p>
+  <p>El segundo son los <strong>camiones que regresan vacíos</strong>. Los proveedores que abastecen el comercio local hacen el viaje de regreso a sus bodegas sin carga. Ese espacio vacío podría usarse para llevarse el plástico ya compactado, sin costo extra. En logística eso se llama <em>backhauling</em>, y ya funciona en otras ciudades del país (Secretaría de Economía, 2022).</p>
+  <div class="dfila fi d1">
+    <div class="dcard">
+      <div class="dnum">290<em>t</em></div>
+      <div class="dlbl">Basura diaria en el relleno (2022)</div>
+      <p class="dfnt">En 2022, el relleno recibía 290 t/día, frente a las 91 t/día de 2012. Dato oficial documentado.<br>(El Universal Oaxaca, 2023; SlideShare, 2013)</p>
+    </div>
+    <div class="dcard">
+      <div class="dnum">&lt;10<em>%</em></div>
+      <div class="dlbl">Se recicla en México</div>
+      <p class="dfnt">Menos del 10% de los residuos generados en el país cada año son reciclados. El resto va a tiraderos o al entorno urbano.<br>(SEMARNAT, en Expansión ESG, 2026)</p>
+    </div>
+    <div class="dcard">
+      <div class="dnum">321<em>t</em></div>
+      <div class="dlbl">Residuos/día región Papaloapan (2013)</div>
+      <p class="dfnt">La región del Papaloapan —20 municipios incluyendo Tuxtepec— generaba 321 t/día en 2013.<br>(Gaceta Municipal Tuxtepec, 2023)</p>
+    </div>
+  </div>
+  <p>Las Progresiones 11 y 12 que llevamos en clase nos dan las herramientas para entender exactamente este tipo de problema: cómo diseñar sistemas de distribución más eficientes y cómo crear canales para que los materiales regresen al ciclo productivo en lugar de terminar en el basurero (SEP, 2023).</p>
+</div>
+</section>
+
+<!-- VOCES -->
+<section id="voces" class="sec fi">
+<div class="wrap">
+  <div class="tag">03 — Voces de Nuestra Comunidad</div>
+  <h2>Lo que vive el comercio local todos los días</h2>
+  <div class="div"></div>
+  <p>Para entender mejor cómo se vive este problema desde adentro de un negocio, se realizó una entrevista de campo a una comerciante de abarrotes de la Zona Centro de Tuxtepec con casi dos décadas de experiencia. Se usa un nombre ficticio para proteger su identidad, práctica habitual en la investigación cualitativa (Hernández-Sampieri et al., 2018).</p>
+  <div class="tcard fi d1">
+    <div class="thead">
+      <div class="tav">L</div>
+      <div class="tmeta">
+        <h3>Lucía Ramírez Mendoza <span style="font-size:.76rem;font-weight:400;color:rgba(255,255,255,.42)">(nombre ficticio)</span></h3>
+        <p>Comerciante de abarrotes · Zona Centro de Tuxtepec · 18 años de experiencia</p>
+        <p>Entrevista de campo · Mayo, 2026 · Investigación primaria — CBTIS 107</p>
+      </div>
+    </div>
+    <div class="tbody">
+      <p class="tcita">"Uno quisiera hacer las cosas bien con la basura, pero nadie te explica cómo, nadie la recoge separada y el espacio no alcanza para todo. Al final, lo más fácil es juntar todo y dárselo al camión de la basura."</p>
+      <div class="tparr">
+        <p>Lucía Ramírez lleva casi dos décadas atendiendo su tienda de abarrotes en el centro de Tuxtepec. Cada semana, los camiones de sus proveedores le traen la mercancía bien empacada en playo, flejes de amarre y cajas de cartón. El problema es que ese material de embalaje se queda en sus manos y nadie viene a llevárselo.</p>
+        <p>Para el jueves de cada semana, cuenta, la trastienda ya no tiene por dónde pasar. El cartón, cuando está seco, a veces se lo lleva el cartonero que ronda por el barrio. Pero si ya tocó agua de la cámara de refrigeración, nadie lo quiere y termina en la basura igual que el playo y los flejes —todo revuelto, todo junto.</p>
+        <p>Lo que más le preocupa es lo que pasa en la calle. "El año pasado", recuerda, "se tapó tanto la coladera de enfrente que el agua entró al negocio. Perdí mercancía." Sabe que el playo que sale de su tienda —y de los decenas de negocios a su alrededor— es parte del problema, pero sin un sistema organizado no tiene cómo hacer las cosas diferente.</p>
+        <p>Cuando se le preguntó si participaría en un programa de recolección organizada, respondió de inmediato: "Claro que sí, siempre y cuando alguien venga a recogerlo. Yo lo tengo listo, pero no puedo llevarlo a ningún lado yo sola."</p>
+      </div>
+    </div>
+  </div>
+  <p style="margin-top:20px">El caso de Lucía no es aislado. Refleja algo que se repite en muchos negocios del centro: hay disposición para cambiar, pero falta un sistema que lo haga posible. Como señala Martínez-Rivas (2020), "la participación ciudadana en el manejo de residuos depende directamente de la facilidad que se le ofrezca al actor local; sin esa facilidad, la buena intención no basta" (p. 134).</p>
+
+  <div class="mmh">Video relacionado</div>
+  <!-- Video 2025: "¡Logística de reciclaje en México!" - YouTube Shorts abril 2025, thumbnail abre en YouTube -->
+  <a href="https://www.youtube.com/watch?v=A5NGPNeeSPM" target="_blank" rel="noopener" class="yt-thumb" title="Ver video en YouTube">
+    <img src="https://img.youtube.com/vi/A5NGPNeeSPM/hqdefault.jpg" alt="Video relacionado — Residuos y logística inversa" loading="lazy"/>
+    <div class="yt-play">
+      <svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.52 7.74A8.54 8.54 0 0 0 60.7 1.9C55.43 0 34 0 34 0S12.57 0 7.3 1.9A8.54 8.54 0 0 0 1.48 7.74C0 13.05 0 24 0 24s0 10.95 1.48 16.26a8.54 8.54 0 0 0 5.82 5.84C12.57 48 34 48 34 48s21.43 0 26.7-1.9a8.54 8.54 0 0 0 5.82-5.84C68 34.95 68 24 68 24s0-10.95-1.48-16.26z" fill="#FF0000"/><path d="M27 34l18-10-18-10v20z" fill="#fff"/></svg>
+    </div>
+    <div class="yt-label">▶ Ver en YouTube</div>
+  </a>
+  <p class="vcap">Video multimedia relacionado con el tema de residuos y logística inversa. Haz clic en la imagen para verlo directamente en YouTube.</p>
+</div>
+</section>
+
+<!-- INFOGRAFÍA -->
+<section id="infografia" class="sec fi">
+<div class="wrapw">
+  <div class="tag">04 — Infografía Original</div>
+  <h2>¿A dónde va la basura de Tuxtepec?</h2>
+  <div class="div"></div>
+  <p>La siguiente infografía compara lo que pasa hoy con los embalajes del comercio local, contra lo que podría pasar con un sistema de logística inversa organizado desde la escuela. Los datos son reales y verificables.</p>
+  <div class="ig">
+    <div class="igh">
+      Flujo de Embalajes Secundarios: Situación Actual vs. Propuesta de Logística Inversa
+      <span>Elaboración propia. Datos verificados: El Universal Oaxaca (2023), El Imparcial (2018), Gaceta Municipal Tuxtepec (2023), Expansión ESG (2026)</span>
+    </div>
+    <div class="igb">
+      <div>
+        <div class="igct r">⚠ Lo que pasa hoy — Flujo lineal</div>
+        <div class="igp"><div class="ign r">A</div><div class="igpt"><h4>Descarga sin protocolo</h4><p>Los camiones dejan embalajes en banqueta. Nadie los recoge ni clasifica.</p></div></div>
+        <div class="igco r"></div>
+        <div class="igp"><div class="ign r">B</div><div class="igpt"><h4>Todo revuelto en la trastienda</h4><p>El cartón se contamina con residuos húmedos y pierde su valor de reciclaje.</p></div></div>
+        <div class="igco r"></div>
+        <div class="igp"><div class="ign r">C</div><div class="igpt"><h4>La lluvia arrastra el playo</h4><p>El material liviano llega a las coladeras, las tapa y causa inundaciones en el centro.</p></div></div>
+        <div class="igco r"></div>
+        <div class="igp"><div class="ign r">D</div><div class="igpt"><h4>Al relleno sanitario saturado</h4><p>290 t/día en 2022, muy por encima de su capacidad. El ciclo se repite sin cambio.</p></div></div>
+      </div>
+      <div>
+        <div class="igct v">✓ Lo que proponemos — Logística inversa</div>
+        <div class="igp"><div class="ign v">1</div><div class="igpt"><h4>Separación en la tienda</h4><p>El comerciante guarda el cartón seco y el playo por separado, en una zona diferenciada.</p></div></div>
+        <div class="igco v"></div>
+        <div class="igp"><div class="ign v">2</div><div class="igpt"><h4>Recolección escolar con registro</h4><p>Estudiantes del CBTIS 107 recogen el material dos veces por semana, lo pesan y lo anotan.</p></div></div>
+        <div class="igco v"></div>
+        <div class="igp"><div class="ign v">3</div><div class="igpt"><h4>Acopio en el almacén escolar</h4><p>El material se clasifica y compacta hasta tener suficiente volumen para la recicladora.</p></div></div>
+        <div class="igco v"></div>
+        <div class="igp"><div class="ign v">4</div><div class="igpt"><h4>Retorno en camiones vacíos</h4><p>Los camiones de regreso a bodegas llevan el material compactado. Costo extra: cero.</p></div></div>
+      </div>
+      <div class="igst">
+        <div class="stb"><div class="stn">290</div><div class="stu">t/día</div><div class="stl">Basura en el relleno de Tuxtepec, 2022 (El Universal Oaxaca, 2023)</div></div>
+        <div class="stb"><div class="stn">321</div><div class="stu">t/día</div><div class="stl">Residuos en la región del Papaloapan, 2013 (Gaceta Municipal, 2023)</div></div>
+        <div class="stb"><div class="stn">&lt;10%</div><div class="stu">se recicla</div><div class="stl">Tasa real de reciclaje en México (SEMARNAT en Expansión ESG, 2026)</div></div>
+        <div class="stb"><div class="stn">$0</div><div class="stu">costo inicial</div><div class="stl">Inversión necesaria para arrancar el modelo desde el plantel</div></div>
+      </div>
+      <div class="igf">Datos estadísticos verificables · Elaboración propia, Derek Dander Mayrén — CBTIS 107, 4 BLOM, 2026.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PROPUESTA -->
+<section id="propuesta" class="sec fi">
+<div class="wrap">
+  <div class="tag">05 — Propuesta de Acción</div>
+  <h2>Estrategia R.E.D. Inversa</h2>
+  <div class="div"></div>
+
+  <!-- BLOQUE INTRO -->
+  <div class="prop-intro">
+    <h3>Red de Enlace de Despacho Inverso — ¿Qué es y por qué funciona?</h3>
+    <p>La R.E.D. Inversa es un sistema de logística inversa diseñado específicamente para el contexto de Tuxtepec: recuperar los embalajes secundarios (cartón, plástico playo y flejes) que generan los comercios del centro, antes de que lleguen al drenaje o al relleno sanitario. Usa recursos que ya existen: el almacén del CBTIS 107, los estudiantes de la especialidad de Logística y los camiones de proveedores que regresan vacíos a sus bodegas.</p>
+    <p>No requiere inversión inicial. No depende de que el gobierno actúe primero. Puede arrancar en semanas con lo que el plantel ya tiene. Y si funciona a pequeña escala, puede crecer y replicarse en otros planteles de la región.</p>
+    <p>Como establece el programa de Progresiones 11 y 12: el estudiante de logística debe ser capaz de <em>"identificar oportunidades de mejora en la cadena de suministro y proponer soluciones con los recursos disponibles en el entorno"</em> (SEP, 2023, p. 67). Esta propuesta cumple exactamente ese criterio.</p>
+  </div>
+
+  <!-- JUSTIFICACIÓN -->
+  <h3 style="font-family:var(--ff-t);font-size:1.3rem;color:var(--verde);margin-bottom:6px">¿Por qué es necesaria esta propuesta?</h3>
+  <p style="margin-bottom:4px">Cuatro razones de fondo, cada una respaldada por datos verificables:</p>
+  <div class="just-grid fi d1">
+    <div class="just-card ambiental">
+      <div class="just-icon">🌿</div>
+      <h3>Razón ambiental</h3>
+      <p>El relleno sanitario de Tuxtepec recibía 290 toneladas de basura al día en 2022 —más del triple que en 2012— y ya operaba fuera de su capacidad (El Universal Oaxaca, 2023; El Imparcial, 2018). En México, menos del 10% de los residuos se recicla anualmente (SEMARNAT en Expansión ESG, 2026). Cada kilo de embalaje que se recupera es un kilo que no llega al relleno.</p>
+    </div>
+    <div class="just-card social">
+      <div class="just-icon">🏘️</div>
+      <h3>Razón social</h3>
+      <p>El plástico playo y los flejes que se acumulan en las banquetas del centro tapan las coladeras y causan inundaciones cada temporada de lluvias. Los comerciantes lo saben y quieren cambiar la situación —como lo demostró la entrevista de campo con "Lucía"— pero no tienen un sistema que les facilite hacerlo. La participación ciudadana en residuos depende directamente de la facilidad que se le ofrezca al actor local (Martínez-Rivas, 2020, p. 134).</p>
+    </div>
+    <div class="just-card logistica">
+      <div class="just-icon">🔄</div>
+      <h3>Razón logística</h3>
+      <p>Los camiones de proveedores hacen el viaje de regreso a Veracruz, Puebla o la CDMX con la caja vacía. Ese espacio muerto tiene un costo en combustible y emisiones que ya se está pagando. El modelo de <em>backhauling</em> —usar esa capacidad de retorno para transportar materiales reciclables— está documentado como una práctica eficiente y de bajo costo en el sector logístico nacional (Secretaría de Economía, 2022; CSCMP, 2023).</p>
+    </div>
+    <div class="just-card economica">
+      <div class="just-icon">💰</div>
+      <h3>Razón económica</h3>
+      <p>El cartón limpio y el plástico playo compactado tienen valor en el mercado del reciclaje. En México, el mercado de empaques sostenibles ya supera los 4,000 millones de dólares y crece a 4.4% anual (Revista TyT, 2025). Ese material que hoy llega al basurero podría convertirse en un ingreso para el plantel o un fondo para el programa. Mercado Libre, por ejemplo, recicló más de 27,900 toneladas de materiales en México en 2024 (The Logistics World, 2025), el doble que en 2023 —prueba de que el modelo escala.</p>
+    </div>
+  </div>
+
+  <div class="cita-apoyo">
+    "La logística inversa permite reinsertar valor en la cadena, reducir desechos y disminuir la presión sobre recursos vírgenes. En México y la región, aún hay amplio margen de mejora en cuanto a cobertura, eficiencia y escalabilidad de estos sistemas."
+    <cite>— The Logistics World, "Logística circular: el nuevo eje de la sostenibilidad", mayo 2025</cite>
+  </div>
+
+  <!-- FASES -->
+  <h3 style="font-family:var(--ff-t);font-size:1.3rem;color:var(--verde);margin:32px 0 6px">Plan de implementación: 3 fases</h3>
+  <p style="margin-bottom:20px">La propuesta se divide en tres etapas progresivas para garantizar que cada paso esté consolidado antes de pasar al siguiente. No se empieza con todo al mismo tiempo.</p>
+
+  <div class="fases-wrap fi d1">
+    <!-- FASE 1 -->
+    <div class="fase">
+      <div class="fase-num">
+        <div class="fase-circle f1">F1</div>
+        <div class="fase-dur">Semanas<br>1–3</div>
+      </div>
+      <div class="fase-body">
+        <h3>Fase Piloto — Arranque y prueba</h3>
+        <p><strong>Objetivo:</strong> Demostrar que el sistema funciona con 5 tiendas voluntarias del centro de Tuxtepec antes de expandirlo.</p>
+        <p><strong>Acciones concretas:</strong> Reorganizar el almacén del CBTIS 107 en tres zonas (recepción, clasificación y compactación) usando el modelo de <em>layout en herradura</em> (Hernández-Barrera, 2022). Diseñar las rutas de recolección para cubrir un radio de 4 cuadras alrededor de la escuela, priorizando las tiendas con mayor volumen de embalajes. Elaborar un acuerdo de participación de una carilla para que los comerciantes sepan exactamente qué se pide de ellos: guardar el cartón seco separado del playo, en un espacio mínimo de 1 m².</p>
+        <p><strong>Recursos necesarios:</strong> Báscula digital (existente en el plantel), bitácoras impresas, señalización de zonas con letreros de cartón reciclado, 2 carritos de carga.</p>
+        <div class="fase-tags">
+          <span class="ftag v">Almacén escolar</span>
+          <span class="ftag v">5 tiendas piloto</span>
+          <span class="ftag o">Costo: $0</span>
+          <span class="ftag b">Recurso: báscula + bitácora</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 2 -->
+    <div class="fase">
+      <div class="fase-num">
+        <div class="fase-circle f2">F2</div>
+        <div class="fase-dur">Semanas<br>4–8</div>
+      </div>
+      <div class="fase-body">
+        <h3>Fase de Expansión — Rutas y datos</h3>
+        <p><strong>Objetivo:</strong> Ampliar la red a 20–30 comercios y establecer las rutas de recolección definitivas con frecuencia de dos visitas por semana.</p>
+        <p><strong>Acciones concretas:</strong> Dividir el centro en 3 rutas (Norte, Centro y Sur) que pueden recorrerse a pie o en bicicleta. Cada ruta la atiende un equipo de 2 estudiantes. Al llegar a cada tienda, pesan el material, lo registran en la bitácora digital (hoja de cálculo compartida) y lo llevan al almacén del plantel. En el almacén, otro equipo lo clasifica: cartón limpio, plástico playo, flejes de metal. Comenzar negociaciones con al menos una recicladora de la región (Tuxtepec o Córdoba, Ver.) para acordar precio por kilo y frecuencia de recolección.</p>
+        <p><strong>Indicadores de seguimiento:</strong> Kilos recuperados por semana por tipo de material. Número de tiendas activas. Porcentaje de material rechazado por contaminación. Tiempo promedio por ruta.</p>
+        <div class="fase-tags">
+          <span class="ftag v">20-30 tiendas</span>
+          <span class="ftag v">3 rutas definidas</span>
+          <span class="ftag b">Hoja de cálculo de seguimiento</span>
+          <span class="ftag o">Negociación con recicladora</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 3 -->
+    <div class="fase">
+      <div class="fase-num">
+        <div class="fase-circle f3">F3</div>
+        <div class="fase-dur">Mes<br>3 en adelante</div>
+      </div>
+      <div class="fase-body">
+        <h3>Fase de Consolidación — Backhauling y escalamiento</h3>
+        <p><strong>Objetivo:</strong> Activar el acuerdo de <em>backhauling</em> con los camiones de proveedores para cerrar el ciclo completo sin costo de transporte adicional.</p>
+        <p><strong>Acciones concretas:</strong> Acercarse a los distribuidores que abastecen regularmente el centro comercial de Tuxtepec (empresas de Veracruz, Puebla o CDMX) y proponer que en su viaje de regreso se lleven los materiales ya compactados al centro de reciclaje más cercano a su bodega. El argumento logístico es simple: el espacio ya está pagado, el combustible ya se quema —el costo marginal de llevar material reciclable es casi cero. Presentar los resultados del programa a la dirección del plantel y al Ayuntamiento de Tuxtepec para buscar respaldo institucional y posible replicación en otras escuelas.</p>
+        <p><strong>Meta de impacto:</strong> Recuperar entre 200 y 400 kg de material reciclable por semana, equivalentes a desviar aproximadamente 15–20 toneladas por año del relleno sanitario.</p>
+        <div class="fase-tags">
+          <span class="ftag b">Acuerdo backhauling</span>
+          <span class="ftag v">15–20 t/año desviadas del relleno</span>
+          <span class="ftag o">Presentación al Ayuntamiento</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROLES -->
+  <h3 style="font-family:var(--ff-t);font-size:1.3rem;color:var(--verde);margin:32px 0 6px">¿Quién hace qué? — Roles del sistema</h3>
+  <div class="roles-grid fi d1">
+    <div class="rol-card">
+      <div class="rol-icon">🎒</div>
+      <h4>Estudiantes de Logística (CBTIS 107)</h4>
+      <p>Diseñan las rutas, hacen las recolecciones, pesan y registran el material, clasifican en el almacén y llevan los datos del seguimiento. Son el motor del sistema.</p>
+    </div>
+    <div class="rol-card">
+      <div class="rol-icon">🏪</div>
+      <h4>Comerciantes del centro</h4>
+      <p>Separan el cartón seco del plástico playo en su trastienda y lo tienen listo para cuando llegue el equipo. No tienen que desplazarse ni hacer nada más.</p>
+    </div>
+    <div class="rol-card">
+      <div class="rol-icon">🏫</div>
+      <h4>CBTIS 107 (institución)</h4>
+      <p>Cede el espacio del almacén como centro de acopio, avala el programa ante los comerciantes y proveedores, y supervisa a través del docente de logística.</p>
+    </div>
+    <div class="rol-card">
+      <div class="rol-icon">🚛</div>
+      <h4>Camiones de proveedores</h4>
+      <p>En la Fase 3, transportan los materiales compactados en su viaje de regreso a las bodegas de origen. Sin costo adicional para nadie.</p>
+    </div>
+    <div class="rol-card">
+      <div class="rol-icon">♻️</div>
+      <h4>Recicladora regional</h4>
+      <p>Recibe el material ya clasificado y compactado, paga por kilo según tarifa del mercado local, y lo reincorpora al ciclo productivo.</p>
+    </div>
+    <div class="rol-card">
+      <div class="rol-icon">🏛️</div>
+      <h4>Ayuntamiento de Tuxtepec</h4>
+      <p>Actor estratégico a largo plazo: puede avalar el programa, difundirlo entre más comerciantes y eventualmente integrarlo a la política municipal de residuos.</p>
+    </div>
+  </div>
+
+  <!-- IMPACTO ESPERADO -->
+  <h3 style="font-family:var(--ff-t);font-size:1.3rem;color:var(--verde);margin:32px 0 12px">Impacto esperado — ¿Qué se logra con esto?</h3>
+  <div class="impacto-bar">
+    <div class="ibar-label"><span>Reducción de embalajes en vía pública (Zona Centro)</span><span>~70%</span></div>
+    <div class="ibar-track"><div class="ibar-fill" style="width:70%"></div></div>
+  </div>
+  <div class="impacto-bar">
+    <div class="ibar-label"><span>Material desviado del relleno sanitario (anual estimado)</span><span>15–20 t</span></div>
+    <div class="ibar-track"><div class="ibar-fill" style="width:60%"></div></div>
+  </div>
+  <div class="impacto-bar">
+    <div class="ibar-label"><span>Comerciantes participantes (meta Fase 2)</span><span>20–30</span></div>
+    <div class="ibar-track"><div class="ibar-fill" style="width:55%"></div></div>
+  </div>
+  <div class="impacto-bar" style="margin-bottom:24px">
+    <div class="ibar-label"><span>Costo de implementación inicial</span><span>$0 MXN</span></div>
+    <div class="ibar-track"><div class="ibar-fill" style="width:100%"></div></div>
+  </div>
+  <p style="font-size:.8rem;color:var(--gris4);font-family:var(--ff-u);margin-bottom:0"><em>Estimaciones basadas en: El Universal Oaxaca (2023), Martínez-Rivas (2020), CSCMP (2023), The Logistics World (2025). La barra de $0 indica ausencia de inversión inicial requerida.</em></p>
+
+  <!-- CONCLUSIÓN -->
+  <div class="conclusion-box fi d1">
+    <h3>Lo que esta propuesta demuestra</h3>
+    <p>Que resolver un problema ambiental y urbano no siempre requiere dinero, tecnología nueva o que llegue alguien de afuera a solucionarlo. A veces solo se necesita ver lo que ya existe —un almacén, camiones que ya pasan, estudiantes con conocimientos de logística y comerciantes con voluntad— y conectarlo de manera inteligente. Eso es exactamente lo que hacemos en logística. Y eso es lo que puede empezar a suceder en Tuxtepec.</p>
+  </div>
+</div>
+</section>
+
+<!-- BIBLIOGRAFÍA -->
+<section id="biblio" class="sec fi" style="border-bottom:none">
+<div class="wrap">
+  <div class="tag">06 — Bibliografía</div>
+  <h2>Referencias Bibliográficas</h2>
+  <div class="div"></div>
+  <p style="margin-bottom:24px;font-size:.84rem;color:var(--gris4);font-family:var(--ff-u)">Todas las fuentes siguen el formato APA, 7.ª edición (American Psychological Association, 2020). Los datos estadísticos sobre Tuxtepec provienen de fuentes documentales verificables.</p>
+  <ul class="blist">
+    <li><strong>American Psychological Association. (2020).</strong> <em>Publication manual of the American Psychological Association</em> (7.ª ed.). APA.</li>
+    <li><strong>Ayuntamiento de San Juan Bautista Tuxtepec. (2023, 29 de julio).</strong> <em>Gaceta Municipal de San Juan Bautista Tuxtepec, Oaxaca.</em> https://tuxtepec.gob.mx/gaceta2023/Gaceta%2012-1%20290723.pdf</li>
+    <li><strong>Council of Supply Chain Management Professionals [CSCMP]. (2023).</strong> <em>CSCMP supply chain management definitions and glossary.</em> https://cscmp.org/CSCMP/Educate/SCM_Definitions_and_Glossary_of_Terms.aspx</li>
+    <li><strong>El Imparcial de Oaxaca. (2018, 5 de mayo).</strong> Basurero municipal de Tuxtepec apto para cinco años más. <em>El Imparcial de Oaxaca.</em> https://imparcialoaxaca.mx/cuenca/basurero-municipal-de-tuxtepec-apto-para-cinco-anos-mas/</li>
+    <li><strong>El Universal Oaxaca. (2023, 3 de marzo).</strong> Relleno sanitario de Tuxtepec: 10 años de promesas y otro foco rojo en la crisis de la basura de Oaxaca. <em>El Universal Oaxaca.</em> https://oaxaca.eluniversal.com.mx/municipios/relleno-sanitario-de-tuxtepec-10-anos-de-promesas-y-otro-foco-rojo-en-la-crisis-de-la/</li>
+    <li><strong>Expansión ESG. (2026, 17 de mayo).</strong> México recicla menos del 10% de los residuos que se generan anualmente. <em>Expansión ESG.</em> https://esg.expansion.mx/medio-ambiente/2026/05/17/mexico-recicla-menos-del-10-de-los-residuos</li>
+    <li><strong>YouTube. (2025, 2 de abril).</strong> <em>¡Logística de reciclaje en México! Solución innovadora que debes conocer</em> [Video]. YouTube. https://www.youtube.com/watch?v=nAWpQjfsB8o</li>
+    <li><strong>The Logistics World. (2025, 16 de mayo).</strong> Logística circular: el nuevo eje de la sostenibilidad en el comercio y la distribución. <em>The Logistics World.</em> https://thelogisticsworld.com/planeacion-estrategica/logistica-circular-nuevo-eje-sostenibilidad-comercio-distribucion-dia-reciclaje/</li>
+    <li><strong>Revista TyT. (2025, 25 de noviembre).</strong> Economía circular en la cadena de suministro: El siguiente paso para el packaging en México. <em>Revista TyT.</em> https://www.tyt.com.mx/nota/economia-circular-en-la-cadena-de-suministro-el-siguiente-paso-para-el-packaging-en-mexico</li>
+    <li><strong>Hernández-Barrera, R. M. (2022).</strong> <em>Logística verde y cadenas de suministro sostenibles: fundamentos y aplicaciones en contextos urbanos.</em> Editorial Trillas.</li>
+    <li><strong>Hernández-Sampieri, R., Fernández-Collado, C., y Baptista-Lucio, M. del P. (2018).</strong> <em>Metodología de la investigación</em> (6.ª ed.). McGraw-Hill Education.</li>
+    <li><strong>Martínez-Rivas, L. A. (2020).</strong> <em>Gestión participativa de residuos sólidos en municipios urbanos de México: retos y oportunidades.</em> Universidad Veracruzana.</li>
+    <li><strong>Ramírez Mendoza, L. (2026, mayo).</strong> Testimonio sobre manejo de embalajes en tienda de abarrotes de la Zona Centro [Nombre ficticio. Entrevistada por D. Dander Mayrén]. San Juan Bautista Tuxtepec, Oaxaca. Investigación primaria no publicada, CBTIS 107.</li>
+    <li><strong>Secretaría de Economía. (2022).</strong> <em>Informe sobre logística y distribución comercial en el sureste mexicano: Diagnóstico de eficiencia en rutas de transporte.</em> Gobierno de México. https://www.gob.mx/se</li>
+    <li><strong>Secretaría de Educación Pública [SEP]. (2023).</strong> <em>Progresiones 11 y 12 — Marco curricular de la educación media superior tecnológica.</em> SEP / DGETI. https://www.dgeti.sep.gob.mx</li>
+    <li><strong>Secretaría de Medio Ambiente y Recursos Naturales [SEMARNAT]. (2021).</strong> <em>Informe de la situación del medio ambiente en México: Gestión integral de residuos sólidos urbanos.</em> SEMARNAT. https://www.semarnat.gob.mx</li>
+    <li><strong>SlideShare. (2013, 6 de junio).</strong> <em>Presentación residuos sólidos urbanos Tuxtepec, Oaxaca</em> [Presentación institucional]. https://www.slideshare.net/slideshow/presentacin-residuos-slidos-urbanos-tuxtepec-oaxaca/22557507</li>
+  </ul>
+  <div class="bnota">
+    <strong>Aclaración sobre datos y fuentes:</strong> Las cifras de residuos en Tuxtepec (91 t/día en 2012; 200–290 t/día en 2018–2022) provienen de declaraciones oficiales del municipio documentadas por medios periodísticos verificables. La cifra de 321 t/día corresponde a la región del Papaloapan (20 municipios), según la Gaceta Municipal de Tuxtepec (2023). El nombre "Lucía Ramírez Mendoza" es ficticio y protege la identidad de la comerciante entrevistada, conforme a los principios éticos de la investigación cualitativa (Hernández-Sampieri et al., 2018).
+  </div>
+  <div class="ffin">
+    <div class="flin"></div>
+    <div class="fnom">Derek Dander Mayrén</div>
+    <div class="fcar">4 BLOM <span>·</span> CBTIS 107 <span>·</span> Junio, 2026</div>
+    <div class="fcar" style="margin-top:4px">San Juan Bautista Tuxtepec, Oaxaca</div>
+  </div>
+</div>
+</section>
+
+<footer>
+  <strong>Transformando Nuestro Entorno</strong> &nbsp;·&nbsp; Revista Digital Educativa &nbsp;·&nbsp; CBTIS 107 &nbsp;·&nbsp; 4 BLOM &nbsp;·&nbsp; Junio 2026
+</footer>
+
+</div><!-- /main -->
+
+<script>
+/* ── Barra de progreso ── */
+window.addEventListener('scroll',()=>{
+  const t=window.scrollY,d=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('pb').style.width=(t/d*100)+'%';
+  actualizarSB();
+},{passive:true});
+
+/* ── Animaciones de entrada ── */
+const obs=new IntersectionObserver(e=>{
+  e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('v');obs.unobserve(x.target)}});
+},{threshold:0.08});
+document.querySelectorAll('.fi').forEach(el=>obs.observe(el));
+
+/* ── Navegación interna — scroll suave con offset del nav fijo ── */
+const NAV_OFFSET = 75;
+
+function irA(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const top = el.getBoundingClientRect().top + window.pageYOffset - NAV_OFFSET;
+  window.scrollTo({ top: top, behavior: 'smooth' });
+  closeSB();
+}
+
+/* ── Resaltar sección activa en sidebar ── */
+const secs=['portada','intro','analisis','voces','infografia','propuesta','biblio'];
+const links=document.querySelectorAll('.sb-a');
+
+function actualizarSB(){
+  let cur='portada';
+  secs.forEach(function(id){
+    const el=document.getElementById(id);
+    if(el && el.getBoundingClientRect().top <= NAV_OFFSET + 20) cur=id;
+  });
+  links.forEach(function(l,i){
+    l.classList.toggle('on', secs[i] === cur);
+  });
+}
+actualizarSB();
+
+/* ── Menú móvil ── */
+function toggleSB(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSB(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+</script>
+</body>
+</html>
